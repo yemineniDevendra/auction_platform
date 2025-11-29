@@ -1,0 +1,13 @@
+# Ignore the virtual environment
+venv/
+env/
+
+# Ignore Python cache files
+__pycache__/
+*.pyc
+
+# Ignore the local database (Optional: remove this line if you WANT to share your data)
+db.sqlite3
+
+# Ignore media uploads (Optional: remove if you want to share uploaded images)
+media/

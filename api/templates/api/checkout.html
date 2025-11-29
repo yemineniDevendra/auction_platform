@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Secure Checkout - AuctionHouse</title>
+    <style>
+        /* 1. PAYMENT THEMED BACKGROUND */
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; 
+            padding: 0; 
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            
+            /* Professional Finance/Closing Deal Background */
+            background: url('https://images.unsplash.com/photo-1450101499163-c8848c66ca85?q=80&w=1920&auto=format&fit=crop') no-repeat center center fixed; 
+            background-size: cover;
+            
+            /* Dark Blue/Grey Overlay for Trust & Security */
+            box-shadow: inset 0 0 0 2000px rgba(20, 30, 48, 0.7); 
+        }
+
+        /* 2. NAVBAR (Floating & Minimal) */
+        .navbar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 40px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: rgba(255, 255, 255, 0.9);
+            z-index: 10;
+        }
+        .navbar h1 { margin: 0; font-size: 1.4em; letter-spacing: 1px; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+        .secure-badge { background: rgba(0,0,0,0.3); padding: 5px 12px; border-radius: 20px; font-size: 0.8em; border: 1px solid rgba(255,255,255,0.2); }
+
+        /* 3. GLASSMORPHISM CHECKOUT CARD */
+        .checkout-card {
+            background: rgba(255, 255, 255, 0.95);
+            width: 100%;
+            max-width: 900px;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            display: flex;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            animation: slideUp 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            margin: 20px;
+        }
+
+        /* LEFT SIDE: ORDER SUMMARY */
+        .summary-section {
+            background: #f1f3f5;
+            flex: 1;
+            padding: 40px;
+            border-right: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .summary-header { font-size: 0.9em; text-transform: uppercase; letter-spacing: 1px; color: #7f8c8d; margin-bottom: 20px; }
+        .item-title { font-size: 1.8em; color: #2c3e50; font-weight: bold; margin-bottom: 10px; line-height: 1.2; }
+        .price-tag { font-size: 2.5em; color: #27ae60; font-weight: bold; margin-bottom: 30px; }
+        
+        .receipt-row { display: flex; justify-content: space-between; margin-bottom: 10px; color: #555; font-size: 0.95em; border-bottom: 1px dashed #ccc; padding-bottom: 10px; }
+        .receipt-row:last-child { border-bottom: none; }
+
+        /* RIGHT SIDE: PAYMENT FORM */
+        .payment-section {
+            flex: 1.2;
+            padding: 40px;
+        }
+
+        .section-title { font-size: 1.4em; color: #2c3e50; margin-bottom: 25px; display: flex; align-items: center; }
+        
+        /* FORM INPUTS */
+        label { display: block; margin-top: 15px; font-weight: 600; color: #34495e; font-size: 0.9em; margin-bottom: 6px; }
+        
+        input { 
+            width: 100%; 
+            padding: 14px; 
+            border: 1px solid #dfe6e9; 
+            border-radius: 8px; 
+            box-sizing: border-box; 
+            font-size: 1em;
+            background: #fdfdfd;
+            transition: all 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #27ae60;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.1);
+        }
+
+        /* PAY BUTTON */
+        .btn-pay { 
+            margin-top: 30px; 
+            width: 100%; 
+            padding: 16px; 
+            background: #27ae60; 
+            color: white; 
+            border: none; 
+            cursor: pointer; 
+            font-size: 1.1em; 
+            font-weight: bold; 
+            border-radius: 8px; 
+            transition: background 0.3s, transform 0.1s;
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+        }
+        .btn-pay:hover { background: #219150; transform: translateY(-2px); }
+
+        .cancel-link { text-align: center; display: block; margin-top: 20px; color: #95a5a6; text-decoration: none; font-size: 0.9em; }
+        .cancel-link:hover { color: #34495e; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .checkout-card { flex-direction: column; }
+            .summary-section { border-right: none; border-bottom: 1px solid #e0e0e0; padding: 30px; }
+            .payment-section { padding: 30px; }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <h1>AuctionHouse</h1>
+        <div class="secure-badge">🔒 SSL Encrypted</div>
+    </div>
+
+    <div class="checkout-card">
+        
+        <div class="summary-section">
+            <div class="summary-header">Order Summary</div>
+            <div class="item-title">{{ auction.title }}</div>
+            <div class="price-tag">${{ auction.current_price }}</div>
+            
+            <div class="receipt-row">
+                <span>Winner</span>
+                <span>{{ user.username }}</span>
+            </div>
+            <div class="receipt-row">
+                <span>Auction ID</span>
+                <span>#{{ auction.id }}</span>
+            </div>
+            <div class="receipt-row">
+                <span>Fees</span>
+                <span>$0.00</span>
+            </div>
+        </div>
+
+        <div class="payment-section">
+            <div class="section-title">Credit Card Details</div>
+
+            <form method="POST">
+                {% csrf_token %}
+                
+                <label>Cardholder Name</label>
+                <input type="text" placeholder="e.g. John Doe" required>
+
+                <label>Card Number</label>
+                <input type="text" placeholder="0000 0000 0000 0000" maxlength="19" required>
+
+                <div style="display: flex; gap: 15px;">
+                    <div style="flex: 1;">
+                        <label>Expiry</label>
+                        <input type="text" placeholder="MM / YY" maxlength="5" required style="text-align: center;">
+                    </div>
+                    <div style="flex: 1;">
+                        <label>CVC</label>
+                        <input type="text" placeholder="123" maxlength="3" required style="text-align: center;">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-pay">
+                    Pay ${{ auction.current_price }}
+                </button>
+            </form>
+
+            <a href="/profile/" class="cancel-link">Cancel Payment</a>
+        </div>
+
+    </div>
+
+</body>
+</html>

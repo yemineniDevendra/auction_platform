@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Auction House</title>
+    <style>
+        /* 1. PROFESSIONAL BACKGROUND & FONT */
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; 
+            padding: 0; 
+            /* Cool blue-grey gradient background */
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        /* 2. MODERN NAVBAR */
+        .navbar {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar h1 { margin: 0; font-size: 1.5em; letter-spacing: 1px; }
+        .navbar a { color: white; text-decoration: none; margin-left: 15px; font-weight: 500; transition: color 0.3s; }
+        .navbar a:hover { color: #f39c12; }
+        .btn-nav { background: #e67e22; padding: 8px 15px; border-radius: 4px; }
+        .btn-nav:hover { background: #d35400; }
+
+        /* 3. LAYOUT CONTAINER */
+        .container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
+
+        /* 4. SEARCH & FILTER SECTION */
+        .controls { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 30px; text-align: center; }
+        .search-input { padding: 10px; width: 60%; border: 1px solid #ddd; border-radius: 5px; outline: none; }
+        .filter-links a { margin: 0 10px; color: #555; text-decoration: none; font-size: 0.9em; }
+        .filter-links a:hover { color: #007bff; text-decoration: underline; }
+
+        /* 5. AUCTION CARDS (The "Pop" Effect) */
+        .auction-card { 
+            background: white; 
+            padding: 25px; 
+            margin-bottom: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08); /* Soft shadow */
+            transition: transform 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        .auction-card:hover { transform: translateY(-5px); } /* Lifts up when hovered */
+        
+        .auction-header { display: flex; justify-content: space-between; align-items: start; }
+        .category-tag { background: #eef2f7; color: #555; padding: 4px 10px; border-radius: 20px; font-size: 0.75em; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .price-box { background: #f8fff9; padding: 10px; border-radius: 8px; border: 1px solid #e0eadd; display: inline-block; margin: 10px 0; }
+        .price { font-size: 1.6em; color: #27ae60; font-weight: bold; }
+
+        /* 6. BUTTONS */
+        .btn { background: #3498db; color: white; padding: 12px 25px; border: none; cursor: pointer; border-radius: 6px; font-size: 1em; width: 100%; transition: background 0.3s; }
+        .btn:hover { background: #2980b9; }
+        
+        /* 7. STATUS BADGES */
+        .timer { font-weight: bold; color: #e74c3c; display: block; margin-top: 10px; }
+        .winner-banner { background-color: #d4edda; color: #155724; padding: 15px; border-radius: 8px; text-align: center; margin-top: 15px; border: 1px solid #c3e6cb; }
+        .closed-banner { background-color: #f8d7da; color: #721c24; padding: 15px; border-radius: 8px; text-align: center; margin-top: 15px; border: 1px solid #f5c6cb; }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <h1>AuctionHouse</h1>
+        {% if user.is_authenticated %}
+            <div>
+                <span>Welcome, <b>{{ user.username }}</b></span>
+                <a href="/profile/">My Dashboard</a>
+                <a href="/create-auction/" class="btn-nav">+ Sell Item</a>
+                <a href="/logout/">Logout</a>
+            </div>
+        {% else %}
+            <div>
+                <a href="/login/">Login</a>
+                <a href="/register/" class="btn-nav">Register</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="container">
+        
+        <div class="controls">
+            <form method="GET" action="/" style="margin-bottom: 15px;">
+                <input type="text" name="q" class="search-input" placeholder="Search for items..." value="{{ request.GET.q }}">
+                <button type="submit" class="btn" style="width: auto; padding: 10px 20px; margin-left: 5px; background: #333;">Search</button>
+            </form>
+            
+            <div class="filter-links">
+                <strong>Categories:</strong>
+                <a href="/">All</a>
+                <a href="/?category=electronics">Electronics</a>
+                <a href="/?category=vehicles">Vehicles</a>
+                <a href="/?category=fashion">Fashion</a>
+                <a href="/?category=home">Home</a>
+                <a href="/?category=toys">Toys</a>
+            </div>
+        </div>
+
+        {% for auction in auctions %}
+            <div class="auction-card">
+                <div class="auction-header">
+                    <h2>{{ auction.title }}</h2>
+                    <span class="category-tag">{{ auction.category }}</span>
+                </div>
+                
+                {% if auction.image %}
+                    <div style="margin: 15px 0; text-align: center; background: #f9f9f9; border-radius: 8px; padding: 10px;">
+                        <img src="{{ auction.image.url }}" style="max-width: 100%; max-height: 300px; border-radius: 5px;">
+                    </div>
+                {% endif %}
+                
+                <p style="color: #666; line-height: 1.5;">{{ auction.description }}</p>
+                
+                <div class="price-box">
+                    Current Bid: <span class="price">${{ auction.current_price }}</span>
+                </div>
+                
+                {% if auction.winner %}
+                    <div style="font-size: 0.9em; margin-bottom: 10px;">
+                        Highest Bidder: <span style="color: #2980b9; font-weight: bold;">{{ auction.winner.username }}</span>
+                        {% if auction.winner == user %} <span style="color: green; font-weight: bold;">(You!)</span> {% endif %}
+                    </div>
+                {% else %}
+                    <p style="color: #999; font-style: italic;">No bids placed yet.</p>
+                {% endif %}
+
+                <p style="font-size: 0.85em; color: #888;">Total Bids: {{ auction.bids.count }}</p>
+                
+                {% if auction.is_active %}
+                    <p>Ends in: <span class="timer" data-endtime="{{ auction.end_datetime|date:'Y-m-d H:i:s' }}">Calculating...</span></p>
+                    
+                    {% if user.is_authenticated %}
+                        <form action="/bid/{{ auction.id }}/" method="POST" style="margin-top: 15px;">
+                            {% csrf_token %}
+                            <div style="display: flex; gap: 10px;">
+                                <input type="number" name="amount" step="0.01" required placeholder="Your Bid" style="flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                                <button type="submit" class="btn" style="flex: 1;">Place Bid</button>
+                            </div>
+                        </form>
+                    {% else %}
+                        <p style="text-align: center; margin-top: 15px;"><a href="/login/" style="color: #007bff;">Log in</a> to place a bid.</p>
+                    {% endif %}
+                
+                {% else %}
+                    {% if auction.winner %}
+                        <div class="winner-banner">
+                            <h3>SOLD TO: {{ auction.winner.username }}</h3>
+                            <p>Final Price: ${{ auction.current_price }}</p>
+                        </div>
+                    {% else %}
+                        <div class="closed-banner">
+                            <h3>ENDED (No Bids)</h3>
+                        </div>
+                    {% endif %}
+                {% endif %}
+
+            </div>
+        {% empty %}
+            <div style="text-align: center; color: #777; padding: 40px;">
+                <h3>No active auctions found.</h3>
+                <p>Try clearing your search or check back later.</p>
+            </div>
+        {% endfor %}
+
+    </div>
+
+    <script>
+        function updateTimers() {
+            const cards = document.querySelectorAll('.auction-card');
+            cards.forEach(card => {
+                const timerSpan = card.querySelector('.timer');
+                if (!timerSpan) return;
+
+                const endTimeStr = timerSpan.getAttribute('data-endtime');
+                const endTime = new Date(endTimeStr).getTime();
+                const now = new Date().getTime();
+                const distance = endTime - now;
+
+                if (distance < 0) {
+                    timerSpan.innerHTML = "EXPIRED - Refresh Page";
+                    timerSpan.style.color = "gray";
+                    const form = card.querySelector('form');
+                    if (form) form.style.display = 'none';
+                } else {
+                    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                    timerSpan.innerHTML = days + "d " + hours + "h " + minutes + "m " + seconds + "s ";
+                }
+            });
+        }
+        updateTimers();
+        setInterval(updateTimers, 1000);
+    </script>
+
+</body>
+</html>
